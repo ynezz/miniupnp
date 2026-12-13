@@ -67,6 +67,7 @@
 #include <sys/stat.h>
 #endif /* TOMATO */
 #include "macros.h"
+#include "minirandom.h"
 #include "upnpglobalvars.h"
 #include "upnphttp.h"
 #include "upnpdescgen.h"
@@ -316,7 +317,7 @@ tomato_helper(void)
 static int gen_current_notify_interval(int notify_interval) {
 	/* if possible, remove a random number of seconds between 1 and 64 */
 	if (notify_interval > 65)
-		return notify_interval - 1 - (random() & 0x3f);
+		return notify_interval - 1 - random_uniform(64);
 	else
 		return notify_interval;
 }
@@ -2295,9 +2296,9 @@ init(int argc, char * * argv, struct runtime_vars * v)
 #endif /* !TOMATO && ENABLE_LEASEFILE && LEASEFILE_USE_REMAINING_TIME */
 
 	/* initialize random number generator */
-	srandom((unsigned int)time(NULL));
+	seed_random();
 #ifdef RANDOMIZE_URLS
-	snprintf(random_url, RANDOM_URL_MAX_LEN, "%08lx", random());
+	snprintf(random_url, RANDOM_URL_MAX_LEN, "%08x", random_uniform(1U << 31));
 #endif /* RANDOMIZE_URLS */
 
 	/* initialize redirection engine (and pinholes) */
